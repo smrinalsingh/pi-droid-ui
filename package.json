@@ -1,0 +1,43 @@
+{
+  "name": "pi-droid-ui",
+  "version": "0.1.0",
+  "description": "Factory Droid look and feel for the Pi coding agent: transcript, tool rows, prompt, plan widget, status line footer, and the droid colour theme.",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "pi-theme",
+    "theme",
+    "tui",
+    "droid"
+  ],
+  "license": "MIT",
+  "author": "Mrinal Singh <s.mrinalsingh@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/smrinalsingh/pi-droid-ui.git"
+  },
+  "homepage": "https://github.com/smrinalsingh/pi-droid-ui#readme",
+  "bugs": "https://github.com/smrinalsingh/pi-droid-ui/issues",
+  "type": "module",
+  "files": [
+    "extensions/",
+    "themes/",
+    "install.mjs",
+    "README.md",
+    "LICENSE"
+  ],
+  "pi": {
+    "extensions": [
+      "./extensions/droid-ui/index.ts"
+    ],
+    "themes": [
+      "./themes/*.json"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": ">=1.5.2",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  }
+}
