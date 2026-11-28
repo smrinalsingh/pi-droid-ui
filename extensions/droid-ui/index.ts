@@ -9,7 +9,8 @@
  *   thinking level after the model name) and remaining extension statuses. `/statusline` toggles the footer.
  * - Plan (Phase 3): the `todo_write` tool; the list is rebuilt from the session branch.
  * - Subagents (Phase 4): collapsed `Agent`/`Workflow` rows, one-line notices, and the `N agents working`
- *   tray fed by pi-subagents' public event-bus RPC; ↓ on an empty prompt opens its fleet inspector.
+ *   tray fed by pi-subagents' public event-bus RPC; ↓ on an empty prompt opens its fleet inspector. On load,
+ *   pi-subagents' async widget and FleetView are turned off in its config when not set (subagent-config.ts).
  * - Colours: the `droid` theme in ~/.pi/agent/themes/droid.json.
  *
  * Headless processes (print/json/rpc, subagent children) only get the renderer resolver, the transformer and
@@ -28,6 +29,7 @@ import { flattenDeepHeadings } from "./markdown";
 import { ModeSource, type PromptMode, promptModesFromBranch } from "./mode";
 import { installSubagentNoticePatch } from "./notices";
 import { type PlanItem, planFromBranch, registerTodoWriteTool, TODO_TOOL_NAME } from "./plan";
+import { quietSubagentSurfaces } from "./subagent-config";
 import { createSubagentRenderers } from "./subagent-rows";
 import { resolveDroidToolRenderers } from "./tool-renderers";
 import { installTranscriptPatches, setPromptModeSource, setTranscriptTheme } from "./transcript-patches";
@@ -71,6 +73,8 @@ function editorHasFocus(tui: unknown): boolean {
 }
 
 export default function droidUi(pi: ExtensionAPI): void {
+	// First, so the config is in place before pi-subagents (loaded after droid-ui) reads it.
+	let notifySubagentsQuieted = quietSubagentSurfaces().changedKeys.length > 0;
 	let plan: PlanItem[] = [];
 	let footerEnabled = true;
 	let panelTui: { requestRender(): void } | undefined;
@@ -246,6 +250,13 @@ export default function droidUi(pi: ExtensionAPI): void {
 			// The plan is only shown in the TUI; keep the tool and its guidance out of headless prompts.
 			deactivateTodoWrite();
 			return;
+		}
+		if (notifySubagentsQuieted) {
+			notifySubagentsQuieted = false;
+			ctx.ui.notify(
+				"droid-ui: hid pi-subagents' async widget and FleetView (↓ opens the agent inspector). Restart Pi if they still show.",
+				"info",
+			);
 		}
 		if (claudeCodeUiPatchesLoaded()) {
 			ctx.ui.notify("droid-ui: pi-claude-code-ui patches are still loaded in this process; restart Pi to use the droid transcript.", "warning");

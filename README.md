@@ -17,8 +17,10 @@ pi install git:github.com/smrinalsingh/pi-droid-ui
 
 Then set `"theme": "droid"` in `~/.pi/agent/settings.json` (or pick it in `/settings`) and fully restart Pi.
 
-This route loads the extension and theme only. It does not change pi-subagents, pi-lens or pi-claude-code-ui
-settings; use the installer below if you want those adjusted too. Use one route, not both, or the extension loads twice.
+This route loads the extension and theme. On load, the extension hides the pi-subagents async widget and fleet view
+(sets `asyncWidget` and `fleetView` to `false` in `~/.pi/agent/extensions/subagent/config.json` when they are not
+set; an explicit `true` is kept). It does not change pi-lens or pi-claude-code-ui settings; use the installer below
+if you want those adjusted too. Use one route, not both, or the extension loads twice.
 
 ## Install with the installer
 
