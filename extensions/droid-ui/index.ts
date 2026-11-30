@@ -79,6 +79,7 @@ export default function droidUi(pi: ExtensionAPI): void {
 	let footerEnabled = true;
 	let panelTui: { requestRender(): void } | undefined;
 	let footerTui: unknown;
+	let shellsRunning = () => false;
 	let tray: SubagentTray | undefined;
 	let removeTrayKey: (() => void) | undefined;
 	// Prompt mode (auto / plan mode), read from the extension statuses the footer receives.
@@ -147,15 +148,19 @@ export default function droidUi(pi: ExtensionAPI): void {
 
 	pi.registerMarkdownTransformer((markdown) => flattenDeepHeadings(markdown), { messageTypes: ["assistant"] });
 
-	const fleetCommandAvailable = () => {
+	const commandAvailable = (name: string) => {
 		try {
-			return pi.getCommands().some((command) => command.name === FLEET_COMMAND && command.source === "extension");
+			return pi.getCommands().some((command) => command.name === name && command.source === "extension");
 		} catch {
 			return false;
 		}
 	};
 
-	const trayHint = () => (fleetCommandAvailable() ? "↓ to view" : `/${FLEET_COMMAND} to view`);
+	const trayCommand = () => (tray?.running ? FLEET_COMMAND : shellsRunning() ? "shells" : undefined);
+	const trayHint = () => {
+		const command = trayCommand();
+		return !command || commandAvailable(command) ? "↓ to view" : `/${command} to view`;
+	};
 
 	const installFooter = (ctx: ExtensionContext) => {
 		if (!footerEnabled) {
@@ -164,6 +169,7 @@ export default function droidUi(pi: ExtensionAPI): void {
 		}
 		ctx.ui.setFooter((tui, theme, footerData) => {
 			footerTui = tui;
+			shellsRunning = () => footerData.getExtensionStatuses().has("shells");
 			modes.setStatusProvider(footerData);
 			return new DroidFooter(tui, {
 				pi,
@@ -194,9 +200,10 @@ export default function droidUi(pi: ExtensionAPI): void {
 		removeTrayKey?.();
 		removeTrayKey = ctx.ui.onTerminalInput((data) => {
 			try {
-				if ((tray?.running ?? 0) === 0 || !matchesKey(data, "down")) return undefined;
-				if (ctx.ui.getEditorText() !== "" || !editorHasFocus(footerTui) || !fleetCommandAvailable()) return undefined;
-				pi.sendUserMessage(`/${FLEET_COMMAND}`, { expandPromptTemplates: true });
+				if (!matchesKey(data, "down") || ctx.ui.getEditorText() !== "" || !editorHasFocus(footerTui)) return undefined;
+				const command = trayCommand();
+				if (!command || !commandAvailable(command)) return undefined;
+				pi.sendUserMessage(`/${command}`, { expandPromptTemplates: true });
 				return { consume: true };
 			} catch {
 				return undefined;

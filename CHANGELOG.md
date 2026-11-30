@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.2] - 2026-11-30
+
+- Show session-owned shells on the existing agents row. Down opens agents first, otherwise `/shells`. Preserve the `shell_job` transcript renderer so output stays collapsed until expanded.
+
 ## [0.1.1] - 2026-11-28
 
 ### Changed

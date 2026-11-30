@@ -142,7 +142,7 @@ export class DroidFooter implements Component {
 		const inner = Math.max(1, width - FOOTER_COLUMN);
 		try {
 			const tray = this.sources.getTray?.();
-			if (tray) groups.push(renderTrayLines(tray.count, this.sources.theme, width, tray.hint, FOOTER_COLUMN));
+			if (tray) groups.push(renderTrayLines(tray.count, this.sources.theme, width, tray.hint, FOOTER_COLUMN, this.sources.footerData.getExtensionStatuses().get("shells")));
 		} catch {
 			// Skip the tray, keep the rest.
 		}
@@ -150,13 +150,13 @@ export class DroidFooter implements Component {
 		let rawStatuses: ReadonlyMap<string, string> = new Map();
 		try {
 			const consumed = this.sources.consumedStatusKeys?.() ?? [];
-			const split = splitBadges(withoutConsumed(this.sources.footerData.getExtensionStatuses(), consumed));
+			const split = splitBadges(withoutConsumed(this.sources.footerData.getExtensionStatuses(), [...consumed, "shells"]));
 			badges = split.badges;
 			rawStatuses = split.remaining;
 		} catch {
 			// No badges; statuses stay raw below if they can be read.
 			try {
-				rawStatuses = this.sources.footerData.getExtensionStatuses();
+				rawStatuses = withoutConsumed(this.sources.footerData.getExtensionStatuses(), ["shells"]);
 			} catch {
 				rawStatuses = new Map();
 			}

@@ -138,8 +138,9 @@ export class SubagentTray {
 }
 
 /** Tray line, or nothing when no agent runs. `hint` is the working way to open the fleet view. */
-export function renderTrayLines(count: number, theme: Theme, width: number, hint: string, pad = 1): string[] {
-	if (count <= 0 || width <= 0) return [];
-	const label = theme.bold(theme.fg("accent", `${count} agent${count === 1 ? "" : "s"} working`));
+export function renderTrayLines(count: number, theme: Theme, width: number, hint: string, pad = 1, shells?: string): string[] {
+	if ((count <= 0 && !shells) || width <= 0) return [];
+	const agents = count > 0 ? `${count} agent${count === 1 ? "" : "s"} working` : undefined;
+	const label = theme.bold(theme.fg("accent", [agents, shells].filter(Boolean).join(" · ")));
 	return [truncateToWidth(`${" ".repeat(pad)}${label}${theme.fg("toolOutput", `  ${hint}`)}`, width, "…")];
 }

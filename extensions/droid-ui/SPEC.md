@@ -73,6 +73,9 @@ Pi components may add their own 1-col padding; reproduce the relative alignment.
     (from `footerData.getExtensionStatuses()`). After porting, remove the standalone
     `droid-statusline.ts` (keep a `.bak` copy outside the auto-discovered pattern, e.g.
     `droid-statusline.ts.bak`) so only one footer exists. Keep a `/statusline` (or `/droid-ui`) toggle.
+    The optional tray above the hints is **one row**: `2 agents working · 1 shell  ↓ to view`, or either
+    count alone. Consume the `shells` status here, not again on the other-statuses line. Down on an empty,
+    focused prompt opens the agents view first if agents run, otherwise `/shells` if shells run.
 
 ## Phase 3 — plan checklist
 12. A todo tool (name `todo_write`, label `Plan`), modelled on Pi's `examples/extensions/todo.ts`.
