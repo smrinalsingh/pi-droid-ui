@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.3] - 2026-12-03
+
+- Keep the `send_file` row's own one-line renderer (pi-setup 0.7.0: files the agent sends to Pi Remote).
+
 ## [0.1.2] - 2026-11-30
 
 - Show session-owned shells on the existing agents row. Down opens agents first, otherwise `/shells`. Preserve the `shell_job` transcript renderer so output stays collapsed until expanded.

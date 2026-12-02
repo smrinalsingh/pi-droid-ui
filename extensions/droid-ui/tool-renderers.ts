@@ -41,7 +41,7 @@ type ToolResult = Parameters<RenderResult>[0];
 type Args = Record<string, unknown>;
 
 /** pi-subagents rows keep their own renderers (live run progress, nested transcripts). */
-const PASS_THROUGH_TOOLS = /^(shell_job|subagent(_.*)?|contact_supervisor|bg_wait|watchdog_.*|structured_output)$/;
+const PASS_THROUGH_TOOLS = /^(shell_job|send_file|subagent(_.*)?|contact_supervisor|bg_wait|watchdog_.*|structured_output)$/;
 
 const VERBS: Record<string, string> = {
 	bash: "Execute",
