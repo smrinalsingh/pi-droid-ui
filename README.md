@@ -2,7 +2,9 @@
 
 Factory Droid look and feel for Pi. It covers the transcript (`⛬` replies, `Thinking:` blocks, `>` past prompts),
 tool rows, the borderless `>` prompt, the Plan (todo) widget, the footer with the status line, MCP/LSP/Lint badges
-and the agents tray, one-line subagent rows and notices, the spinner, and the `droid` colour theme.
+and the agents tray, one-line subagent rows and notices, the spinner, and the `droid` colour theme. Notices from
+extensions and `!command` output typed during a run stay where they happened in the transcript instead of sitting
+above the prompt until the run ends.
 
 Tested on **Pi 1.5.2 and 1.6.0**. Parts of the transcript hook into Pi internals, so on other Pi versions some parts
 may look different or fall back to Pi's stock rendering. The installer warns when the version differs.

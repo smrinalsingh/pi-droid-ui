@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.4] - 2026-12-03
+
+- Keep mid-run notices and `!command` output where they happened. A `ctx.ui.notify` notice (info, warning or
+  error) fired while a reply is being written now goes just before that reply instead of under it, so it no longer
+  sits above the prompt until the next one. A `!command` or `!!command` typed during a run goes into the transcript
+  just before the reply being written (or at the end when none is), instead of waiting above the prompt and moving
+  to the end when the run finishes; a slow command keeps streaming where it is. Only the drawing changes: the
+  session records the same entries, so after `/reload` or resume a mid-run `!command` shows after its run, where
+  the session records it. Guarded patch of Pi's `InteractiveMode`; stock placement if its shape differs.
+
 ## [0.1.3] - 2026-12-03
 
 - Keep the `send_file` row's own one-line renderer (pi-setup 0.7.0: files the agent sends to Pi Remote).

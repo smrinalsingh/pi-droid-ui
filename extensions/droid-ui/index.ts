@@ -3,7 +3,8 @@
  *
  * - Transcript (Phase 1): one tool-renderer resolver for every tool, a Markdown transformer for headings, and
  *   transcript patches for the `⛬` hanging indent, `Thinking:` blocks, `>` past prompts and the one-line
- *   compaction notice (no public hook exists for those).
+ *   compaction notice (no public hook exists for those). Order patches keep notices and mid-run `!command`
+ *   boxes at the point of the transcript where they happened instead of just above the input.
  * - Input area (Phase 2): plan widget, borderless `>` prompt editor, combined footer with the background
  *   tray, hints with MCP/LSP badges, the Droid status line (ported from droid-statusline.ts, with the
  *   thinking level after the model name) and remaining extension statuses. `/statusline` toggles the footer.
@@ -28,6 +29,7 @@ import { DROID_EDITOR_FACTORY, DroidPromptEditor } from "./editor";
 import { flattenDeepHeadings } from "./markdown";
 import { ModeSource, type PromptMode, promptModesFromBranch } from "./mode";
 import { installSubagentNoticePatch } from "./notices";
+import { installOrderPatches } from "./order-patches";
 import { type PlanItem, planFromBranch, registerTodoWriteTool, TODO_TOOL_NAME } from "./plan";
 import { quietSubagentSurfaces } from "./subagent-config";
 import { createSubagentRenderers } from "./subagent-rows";
@@ -280,6 +282,11 @@ export default function droidUi(pi: ExtensionAPI): void {
 			installSubagentNoticePatch(ctx.ui.theme);
 		} catch {
 			// pi-subagents keeps its own notice blocks.
+		}
+		try {
+			installOrderPatches();
+		} catch {
+			// Notices and mid-run `!command` boxes keep pi's stock placement.
 		}
 		try {
 			const theme = ctx.ui.theme;
