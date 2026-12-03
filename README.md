@@ -1,8 +1,9 @@
 # pi-droid-ui
 
-Factory Droid look and feel for Pi. It covers the transcript (`⛬` replies, `Thinking:` blocks, `>` past prompts),
-tool rows, the borderless `>` prompt, the Plan (todo) widget, the footer with the status line, MCP/LSP/Lint badges
-and the agents tray, one-line subagent rows and notices, the spinner, and the `droid` colour theme. Notices from
+Factory Droid look and feel for Pi: the transcript (`⛬` replies, `Thinking:` blocks, `>` past prompts), tool
+rows, the borderless `>` prompt, the mode line with Pi Remote's `rc` status, the Plan (todo) widget, an agents
+tray, one-line subagent rows and notices, the spinner, and the `droid` colour theme. The footer's status line
+ends with the MCP badge, git branch, Lint badge, and LSP badge when available and space allows. Notices from
 extensions and `!command` output typed during a run stay where they happened in the transcript instead of sitting
 above the prompt until the run ends.
 
@@ -47,7 +48,7 @@ Agent rows and the tray need `npm:pi-subagents`, the LSP/Lint badges need `npm:p
 
 ## Use
 
-- `/statusline` switches between the Droid footer and Pi's default footer.
+- `/statusline` switches between the Droid footer and Pi's default footer. In the default footer, Pi shows the `rc` status itself.
 - `↓` on an empty prompt while agents run opens the pi-subagents fleet inspector.
 
 ## Undo

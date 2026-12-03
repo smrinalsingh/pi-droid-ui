@@ -5,9 +5,9 @@
  *   transcript patches for the `⛬` hanging indent, `Thinking:` blocks, `>` past prompts and the one-line
  *   compaction notice (no public hook exists for those). Order patches keep notices and mid-run `!command`
  *   boxes at the point of the transcript where they happened instead of just above the input.
- * - Input area (Phase 2): plan widget, borderless `>` prompt editor, combined footer with the background
- *   tray, hints with MCP/LSP badges, the Droid status line (ported from droid-statusline.ts, with the
- *   thinking level after the model name) and remaining extension statuses. `/statusline` toggles the footer.
+ * - Input area (Phase 2): plan widget, mode line with Pi Remote status, borderless `>` prompt editor,
+ *   and a footer with the background tray, Droid status line (including health badges and git branch),
+ *   and remaining extension statuses. `/statusline` toggles the footer.
  * - Plan (Phase 3): the `todo_write` tool; the list is rebuilt from the session branch.
  * - Subagents (Phase 4): collapsed `Agent`/`Workflow` rows, one-line notices, and the `N agents working`
  *   tray fed by pi-subagents' public event-bus RPC; ↓ on an empty prompt opens its fleet inspector. On load,
@@ -21,10 +21,9 @@ import {
 	AssistantMessageComponent,
 	type ExtensionAPI,
 	type ExtensionContext,
-	keyText,
 } from "@earendil-works/pi-coding-agent";
 import { Container, matchesKey } from "@earendil-works/pi-tui";
-import { AboveEditorPanel, DroidFooter, MODE_LINE_STATUS_KEYS } from "./bottom-panel";
+import { AboveEditorPanel, DroidFooter } from "./bottom-panel";
 import { DROID_EDITOR_FACTORY, DroidPromptEditor } from "./editor";
 import { flattenDeepHeadings } from "./markdown";
 import { ModeSource, type PromptMode, promptModesFromBranch } from "./mode";
@@ -178,9 +177,7 @@ export default function droidUi(pi: ExtensionAPI): void {
 				ctx,
 				theme,
 				footerData,
-				keyText,
 				getTray: () => ({ count: tray?.running ?? 0, hint: trayHint() }),
-				consumedStatusKeys: () => MODE_LINE_STATUS_KEYS,
 			});
 		});
 	};
@@ -225,7 +222,7 @@ export default function droidUi(pi: ExtensionAPI): void {
 		attempt(() =>
 			ctx.ui.setWidget(PANEL_WIDGET_KEY, (tui) => {
 				panelTui = tui;
-				return new AboveEditorPanel(theme, () => plan, modes);
+				return new AboveEditorPanel(theme, () => plan, modes, () => footerEnabled);
 			}),
 		);
 		attempt(() => installEditor(ctx));
@@ -316,7 +313,7 @@ export default function droidUi(pi: ExtensionAPI): void {
 	pi.on("model_select", () => requestRender());
 
 	pi.registerCommand("statusline", {
-		description: "Toggle the Droid footer (tray, hints, status line, extension statuses) and Pi's default footer",
+		description: "Switch between the Droid footer and Pi's default footer",
 		handler: async (_args, ctx) => {
 			if (!isTui(ctx)) return;
 			footerEnabled = !footerEnabled;

@@ -11,8 +11,9 @@
  * - real accumulated session cost from Pi's usage records
  * - session age (since the session file was created)
  */
-import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ExtensionContext, Theme } from "@earendil-works/pi-coding-agent";
 import { truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
+import { type Badge, renderBadge } from "./badges";
 
 // Same raw ANSI colours as the Droid script.
 const B = "\x1b[34m"; // blue   - model
@@ -124,6 +125,32 @@ export function renderStatusLine(s: StatusLineStats, width: number, now = Date.n
 		if (visibleWidth(withProvider) <= width) return withProvider;
 	}
 	return truncateToWidth(model + rest, width);
+}
+
+/** Add whole details in priority order, without taking width away from the existing segments. */
+export function appendStatusLineDetails(
+	line: string | undefined,
+	theme: Theme,
+	width: number,
+	badges: readonly Badge[],
+	branch: string | null,
+): string | undefined {
+	const grey = (text: string) => theme.fg("toolOutput", text);
+	for (const label of ["MCP", "branch", "Lint", "LSP"] as const) {
+		let item: string;
+		if (label === "branch") {
+			if (!branch) continue;
+			item = grey(`⎇ ${branch}`);
+		} else {
+			const badge = badges.find((badge) => badge.label === label);
+			if (!badge) continue;
+			item = renderBadge(badge, theme);
+		}
+		const next = line === undefined ? item : line + grey(" | ") + item;
+		if (visibleWidth(next) > width) break;
+		line = next;
+	}
+	return line;
 }
 
 /** Other extensions' statuses on one line, sorted by key (as droid-statusline.ts did). */

@@ -59,23 +59,21 @@ Pi components may add their own 1-col padding; reproduce the relative alignment.
 8. Working indicator: orange spinner frames (`ctx.ui.setWorkingIndicator`). Optional polish.
 
 ## Phase 2 — input area and footer
-9. Mode line widget just above the editor, orange: `<thinking level> · <permission state>`, for example
-   `Thinking xhigh · tools run without approval`. Only state the permission part if you verified that no
-   approval-gating extension is active; otherwise show just the thinking level (and model name if useful).
-   Update live on thinking-level and model changes.
+9. Mode line widget just above the editor: `Auto · all tools available` in orange or the read-only
+   plan-mode text in lavender. With the Droid footer active, Pi Remote's styled `rc` status appears at
+   the right, one column from the edge, only if it fits whole with at least two columns after the mode text.
+   Status changes redraw the line.
 10. Editor: no border box. A prompt prefix `> ` (lavender) before the input, continuation lines aligned.
     Keep every editor feature: history, slash-command and file autocomplete, paste, keybindings,
-    multi-line. (The thinking level used to be shown by border colour; it now lives in the mode line.)
-11. Footer (one `setFooter`): line 1 hints in grey, e.g. `/ for commands | ctrl+o expand | MCP ✓`
-    (show MCP status only if it can be determined reliably, e.g. from pi-mcp-adapter state; otherwise
-    omit it). Line 2: the Droid status line, ported exactly from
-    `~/.pi/agent/extensions/droid-statusline.ts`. Line 3: other extensions' statuses
-    (from `footerData.getExtensionStatuses()`). After porting, remove the standalone
-    `droid-statusline.ts` (keep a `.bak` copy outside the auto-discovered pattern, e.g.
-    `droid-statusline.ts.bak`) so only one footer exists. Keep a `/statusline` (or `/droid-ui`) toggle.
-    The optional tray above the hints is **one row**: `2 agents working · 1 shell  ↓ to view`, or either
-    count alone. Consume the `shells` status here, not again on the other-statuses line. Down on an empty,
-    focused prompt opens the agents view first if agents run, otherwise `/shells` if shells run.
+    multi-line. The thinking level lives in the status line next to the model.
+11. Footer (one `setFooter`): optional tray, Droid status line, then a row for any remaining extension
+    statuses (from `footerData.getExtensionStatuses()`). The status line appends available items in this
+    order, separated by grey ` | `: MCP badge, grey `⎇ branch`, Lint badge, LSP badge. Drop these items
+    whole from the right before cutting existing segments; if session stats are unavailable, show the
+    items alone. Don't repeat badges, `plan-mode`, `rc`, or `shells` on the remaining statuses row.
+    `/statusline` switches to Pi's default footer and hides `rc` from the mode line to avoid duplication.
+    The tray is **one row**: `2 agents working · 1 shell  ↓ to view`, or either count alone. Down on an
+    empty, focused prompt opens the agents view first if agents run, otherwise `/shells` if shells run.
 
 ## Phase 3 — plan checklist
 12. A todo tool (name `todo_write`, label `Plan`), modelled on Pi's `examples/extensions/todo.ts`.

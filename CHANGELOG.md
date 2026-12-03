@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.1.5] - 2026-12-03
+
+- Two rows fewer around the prompt. The hints row under the prompt (`/ for commands`, `Ctrl+O expand`) is gone.
+  Pi Remote's `rc` status moves from its own row at the bottom to the right end of the mode line
+  (`Auto · all tools available … rc ● 1`); it is drawn only when it fits whole. The health badges and the git
+  branch that lived on the hints row are appended to the status line in the order MCP, branch, Lint, LSP (LSP last
+  because its width varies); on a narrow terminal they drop from the right before any other segment is cut. Other
+  extensions' statuses keep their row. With the Droid footer switched off (`/statusline`), Pi's own footer shows
+  `rc` as before.
+
 ## [0.1.4] - 2026-12-03
 
 - Keep mid-run notices and `!command` output where they happened. A `ctx.ui.notify` notice (info, warning or

@@ -2,21 +2,21 @@
  * Droid-style mode line and prompt mode (user decision 2026-11-17).
  *
  * The mode comes from the user's plan-mode extension through a public route: while its plan mode is on it sets
- * the footer status `plan-mode` (and clears it when off). Pi exposes extension statuses to footers as
- * `footerData.getExtensionStatuses()`; droid-ui's footer hands that provider to this module, and the panel and
- * the editor read the mode at render time. A status change already makes Pi redraw, so plan-mode toggles show
- * up without any extra event.
+ * the footer status `plan-mode` (and clears it when off). Droid's footer shares its status provider so the
+ * editor can read the current mode and the mode line can also show Pi Remote's status when the Droid footer
+ * is active. Pi's `setStatus` requests a TUI redraw, including the widget above the editor.
  *
  * Wording: "Auto · all tools available", not "tools run without asking". Other installed extensions can still
  * block a call (pi-lens read guard, duplicate-export guard) or ask first (pi-mcp-adapter project installs and
  * sampling, pi-subagents authority-policy actions), so only the absence of a mode-wide restriction is claimed.
  */
 import type { Theme } from "@earendil-works/pi-coding-agent";
-import { rgbColor, stripTerminalSequences, truncateToWidth } from "@earendil-works/pi-tui";
+import { rgbColor, stripTerminalSequences, truncateToWidth, visibleWidth } from "@earendil-works/pi-tui";
 import { PROMPT_LAVENDER } from "./layout";
 
 /** Status key the plan-mode extension sets while plan mode is on (extensions/plan-mode/index.ts, PLAN_MODE_STATUS_KEY). */
 export const PLAN_MODE_STATUS_KEY = "plan-mode";
+export const RC_STATUS_KEY = "rc";
 
 export type PromptMode = "auto" | "plan";
 
@@ -32,7 +32,7 @@ const MODE_TEXT: Record<PromptMode, string> = {
 
 type StatusProvider = { getExtensionStatuses(): ReadonlyMap<string, string> };
 
-/** Shared, read-at-render-time view of the current prompt mode. */
+/** Shared, read-at-render-time view of the current prompt mode and Pi Remote status. */
 export class ModeSource {
 	private provider: StatusProvider | undefined;
 
@@ -47,6 +47,10 @@ export class ModeSource {
 		} catch {
 			return "auto";
 		}
+	}
+
+	get rcStatus(): string | undefined {
+		return this.provider?.getExtensionStatuses().get(RC_STATUS_KEY);
 	}
 }
 
@@ -81,7 +85,19 @@ export function promptModesFromBranch(entries: readonly unknown[]): Map<string, 
 	return modes;
 }
 
-export function renderModeLine(mode: PromptMode, theme: Theme, width: number): string {
+export function renderModeLine(mode: PromptMode, theme: Theme, width: number, rcStatus?: string): string {
 	const color = mode === "plan" ? PROMPT_LAVENDER : MODE_ORANGE;
-	return truncateToWidth(" ".repeat(MODE_LINE_COLUMN) + theme.style(MODE_TEXT[mode], { fg: color }), width, "…");
+	const left = " ".repeat(MODE_LINE_COLUMN) + theme.style(MODE_TEXT[mode], { fg: color });
+	const plain = truncateToWidth(left, width, "…");
+	try {
+		if (rcStatus) {
+			const rc = rcStatus.replace(/[\r\n\u2028\u2029]/g, "");
+			const rcWidth = visibleWidth(rc);
+			const gap = width - 1 - visibleWidth(left) - rcWidth;
+			if (rcWidth > 0 && gap >= 2) return left + " ".repeat(gap) + rc;
+		}
+	} catch {
+		// The remote status is optional; keep drawing the mode itself.
+	}
+	return plain;
 }

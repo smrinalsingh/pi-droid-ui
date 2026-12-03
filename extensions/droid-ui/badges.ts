@@ -1,5 +1,5 @@
 /**
- * Health badges for the hints line (addendum item 17), derived from other extensions' footer statuses.
+ * Health badges for the Droid status line, derived from other extensions' footer statuses.
  *
  * - pi-mcp-adapter (`mcp`): `🔌 MCP: 4 servers enabled` / `MCP 2/4` → `MCP ✓`; failures → red `MCP ✗`.
  * - pi-lens (`pi-lens-lsp`): `LSP Active: …` / `LSP ✓` → `LSP ✓`; `LSP Failed: …` → red `LSP ✗`;
@@ -87,7 +87,6 @@ export function splitBadges(statuses: ReadonlyMap<string, string>): BadgeSplit {
 		}
 		remaining.set(key, text);
 	}
-	badges.sort((a, b) => a.label.localeCompare(b.label));
 	return { badges, remaining };
 }
 
