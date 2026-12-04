@@ -1,0 +1,4 @@
+{
+  "type": "module",
+  "main": "editor.test.ts"
+}

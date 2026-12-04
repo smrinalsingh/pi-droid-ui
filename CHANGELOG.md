@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.6] - 2026-12-04
+
+- Image paste, the editor's side (the rest is pi-setup's `image-paste` extension, 0.12.0): pi's paste-image key
+  (Ctrl+V; Alt+V on Windows) is offered to that extension first and falls back to pi's own behaviour when nothing
+  takes it. Backspace directly after an `[Image N]` marker, or Delete directly before it, removes the whole
+  marker in one undoable step. The deletion uses pi's editor internals behind a guard and a one-time self-check;
+  on a pi where that check fails, deletion is one character at a time as before.
+- First test suite: `npm test` (`node --test test/`).
+
 ## [0.1.5] - 2026-12-03
 
 - Two rows fewer around the prompt. The hints row under the prompt (`/ for commands`, `Ctrl+O expand`) is gone.

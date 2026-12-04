@@ -188,7 +188,7 @@ export default function droidUi(pi: ExtensionAPI): void {
 		if (previous && !previous[DROID_EDITOR_FACTORY]) return;
 		const theme = ctx.ui.theme;
 		const factory = Object.assign(
-			(tui: any, editorTheme: any, keybindings: any) => new DroidPromptEditor(tui, editorTheme, keybindings, theme, () => modes.mode),
+			(tui: any, editorTheme: any, keybindings: any) => new DroidPromptEditor(tui, editorTheme, keybindings, theme, pi.events, () => modes.mode),
 			{ [DROID_EDITOR_FACTORY]: true },
 		);
 		ctx.ui.setEditorComponent(factory);

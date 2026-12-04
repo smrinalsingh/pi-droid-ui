@@ -50,6 +50,8 @@ Agent rows and the tray need `npm:pi-subagents`, the LSP/Lint badges need `npm:p
 
 - `/statusline` switches between the Droid footer and Pi's default footer. In the default footer, Pi shows the `rc` status itself.
 - `↓` on an empty prompt while agents run opens the pi-subagents fleet inspector.
+- Pi's paste-image shortcut goes to an image-paste extension if it claims the key; otherwise Pi handles it as usual.
+  Backspace immediately after an `[Image N]` marker or Delete immediately before it removes the whole marker in one undoable edit.
 
 ## Undo
 
