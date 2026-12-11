@@ -22,7 +22,7 @@ import {
 	type ExtensionAPI,
 	type ExtensionContext,
 } from "@earendil-works/pi-coding-agent";
-import { Container, matchesKey } from "@earendil-works/pi-tui";
+import { Container, matchesKey, type TUI } from "@earendil-works/pi-tui";
 import { AboveEditorPanel, DroidFooter } from "./bottom-panel";
 import { DROID_EDITOR_FACTORY, DroidPromptEditor } from "./editor";
 import { flattenDeepHeadings } from "./markdown";
@@ -32,6 +32,7 @@ import { installOrderPatches } from "./order-patches";
 import { type PlanItem, planFromBranch, registerTodoWriteTool, TODO_TOOL_NAME } from "./plan";
 import { quietSubagentSurfaces } from "./subagent-config";
 import { createSubagentRenderers } from "./subagent-rows";
+import { setStickyPrompt } from "./sticky-prompt";
 import { resolveDroidToolRenderers } from "./tool-renderers";
 import { installTranscriptPatches, setPromptModeSource, setTranscriptTheme } from "./transcript-patches";
 import { FLEET_COMMAND, SubagentTray } from "./tray";
@@ -78,7 +79,8 @@ export default function droidUi(pi: ExtensionAPI): void {
 	let notifySubagentsQuieted = quietSubagentSurfaces().changedKeys.length > 0;
 	let plan: PlanItem[] = [];
 	let footerEnabled = true;
-	let panelTui: { requestRender(): void } | undefined;
+	let stickyPromptEnabled = true;
+	let panelTui: TUI | undefined;
 	let footerTui: unknown;
 	let shellsRunning = () => false;
 	let tray: SubagentTray | undefined;
@@ -241,6 +243,10 @@ export default function droidUi(pi: ExtensionAPI): void {
 		attempt(() => installTrayKey(ctx));
 	};
 
+	const syncStickyPrompt = (ctx: ExtensionContext) => {
+		setStickyPrompt(claudeCodeUiPatchesLoaded() ? undefined : ctx.ui.theme, stickyPromptEnabled);
+	};
+
 	const deactivateTodoWrite = () => {
 		try {
 			const active = pi.getActiveTools();
@@ -294,6 +300,7 @@ export default function droidUi(pi: ExtensionAPI): void {
 		} catch {
 			// Keep Pi's default spinner.
 		}
+		syncStickyPrompt(ctx);
 		installInputArea(ctx);
 	});
 
@@ -303,6 +310,7 @@ export default function droidUi(pi: ExtensionAPI): void {
 	});
 
 	pi.on("session_shutdown", () => {
+		setStickyPrompt(undefined, stickyPromptEnabled);
 		tray?.stop();
 		removeTrayKey?.();
 		removeTrayKey = undefined;
@@ -311,6 +319,18 @@ export default function droidUi(pi: ExtensionAPI): void {
 	// The status line reads the thinking level and model at render time; these only trigger the redraw.
 	pi.on("thinking_level_select", () => requestRender());
 	pi.on("model_select", () => requestRender());
+
+	pi.registerCommand("sticky-prompt", {
+		description: "Toggle the pinned prompt in the fullscreen transcript",
+		handler: async (_args, ctx) => {
+			if (!isTui(ctx)) return;
+			stickyPromptEnabled = !stickyPromptEnabled;
+			syncStickyPrompt(ctx);
+			const state = stickyPromptEnabled ? "Sticky prompt enabled" : "Sticky prompt disabled";
+			ctx.ui.notify(panelTui?.mode === "regular" ? `${state} (only shown in fullscreen mode)` : state, "info");
+			requestRender();
+		},
+	});
 
 	pi.registerCommand("statusline", {
 		description: "Switch between the Droid footer and Pi's default footer",

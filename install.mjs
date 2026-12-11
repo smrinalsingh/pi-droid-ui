@@ -11,7 +11,7 @@ import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const TESTED_ON_PI = ["1.5.2", "1.6.0"];
+const TESTED_ON_PI = ["1.8.0"];
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const here = dirname(fileURLToPath(import.meta.url));

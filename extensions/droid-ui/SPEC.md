@@ -87,6 +87,31 @@ Pi components may add their own 1-col padding; reproduce the relative alignment.
     completed → `✓` + dim strikethrough; in_progress → highlighted (bold white or orange marker);
     pending → grey `○`. Hidden when the list is empty. Long items truncate to width.
 
+## Sticky prompt in fullscreen
+
+- Pin the last user prompt whose **last rendered row** is on or above the first transcript row: the bar covers
+  that row, so it does not count as visible. If the prompt still has rows below the bar, show the previous
+  prompt instead. Show nothing above the first prompt. A user entry without any rendered rows (for example a
+  textless attachment entry Pi omits) does not replace the previous prompt.
+- The first non-empty line appears on one themed row with the `>` marker, an ellipsis when cut, `[N images]`
+  (or `[1 image]`) when applicable, and a short age at the right when known (`2m`, `1h`, `3d`). Ages switch to
+  days at 48 hours. Use terminal-cell widths, keep the background across the row, and leave Pi's scrollbar cell clear when drawn.
+  The age updates with the frame.
+- The bar overlays the first transcript row without adding rows, modifying the scroll position, or receiving
+  input. Don't draw it when the transcript is less than two rows high or when the top row is a Pi prompt-jump
+  target (a prompt or reply start), contains the selected search match, or holds a native image placement.
+  Text-only image fallbacks do not suppress it. Search and selection still use Pi's original transcript.
+  There is no click-to-expand view.
+- `/sticky-prompt` toggles the bar for this run and reports the new state, like `/statusline`. It is on by default.
+  Regular mode never paints it.
+- The guarded fullscreen paint hook uses the ScrollView's current offset and Pi's cached component rows, including
+  expanded tools and reordered notices. The prompt index is rebuilt only if the rendered document or width changes;
+  scrolling otherwise just looks up the offset. The positions are dropped on session replacement. A one-time
+  check verifies that Pi's cached parts match the rendered document. On an incompatible layout the feature stops
+  for the run without changing the transcript. Restart Pi after updating the package to load a new paint hook.
+
+Run `node test/sticky-prompt-terminal.mjs [capture-directory]` for the offline tmux check against Pi 1.8.0.
+
 ## Engineering rules
 - Prefer public extension APIs: `pi.registerToolRenderer`, `pi.registerMarkdownTransformer`,
   `ctx.ui.setEditorComponent`, `setWidget`, `setFooter`, `setWorkingIndicator`, custom theme JSON,

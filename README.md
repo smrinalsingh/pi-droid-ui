@@ -2,12 +2,13 @@
 
 Factory Droid look and feel for Pi: the transcript (`⛬` replies, `Thinking:` blocks, `>` past prompts), tool
 rows, the borderless `>` prompt, the mode line with Pi Remote's `rc` status, the Plan (todo) widget, an agents
-tray, one-line subagent rows and notices, the spinner, and the `droid` colour theme. The footer's status line
+tray, one-line subagent rows and notices, the spinner, and the `droid` colour theme. In fullscreen, the prompt
+you're reading the answer to stays pinned above the transcript as you scroll. The footer's status line
 ends with the MCP badge, git branch, Lint badge, and LSP badge when available and space allows. Notices from
 extensions and `!command` output typed during a run stay where they happened in the transcript instead of sitting
 above the prompt until the run ends.
 
-Tested on **Pi 1.5.2 and 1.6.0**. Parts of the transcript hook into Pi internals, so on other Pi versions some parts
+Tested on **Pi 1.8.0**. Parts of the transcript hook into Pi internals, so on other Pi versions some parts
 may look different or fall back to Pi's stock rendering. The installer warns when the version differs.
 
 Not affiliated with or endorsed by Factory.
@@ -48,6 +49,8 @@ Agent rows and the tray need `npm:pi-subagents`, the LSP/Lint badges need `npm:p
 
 ## Use
 
+- `/sticky-prompt` toggles the pinned prompt in fullscreen for the current run. It never shows in regular mode.
+  After updating droid-ui, restart Pi to load sticky-prompt changes; `/reload` is not enough.
 - `/statusline` switches between the Droid footer and Pi's default footer. In the default footer, Pi shows the `rc` status itself.
 - `↓` on an empty prompt while agents run opens the pi-subagents fleet inspector.
 - Pi's paste-image shortcut goes to an image-paste extension if it claims the key; otherwise Pi handles it as usual.

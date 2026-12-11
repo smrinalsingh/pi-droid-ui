@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.7] - 2026-12-11
+
+- In fullscreen, keep the prompt you're reading the answer to at the top of the transcript. The bar follows
+  the scroll and shows the first line, any image count, and the prompt's age without moving the chat.
+  Use `/sticky-prompt` to switch it off. The bar leaves prompt jumps and the selected search match visible.
+  It never shows in regular mode. Restart Pi after updating droid-ui; `/reload` alone won't update the pinned bar.
+
 ## [0.1.6] - 2026-12-04
 
 - Image paste, the editor's side (the rest is pi-setup's `image-paste` extension, 0.12.0): pi's paste-image key
